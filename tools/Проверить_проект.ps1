@@ -192,12 +192,19 @@ foreach ($requiredPath in @(
     'tools/Проверить_портреты.ps1',
     'tools/README.md',
     '08_Источники/00_Индекс_источников.md',
-    '05_Активы_персонажей/00_Индекс_активов.md',
-    '.github/workflows/project-check.yml',
-    '.github/workflows/tools-check.yml'
+    '05_Активы_персонажей/00_Индекс_активов.md'
 )) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $requiredPath))) {
         Add-Problem Error "Required support file is missing: $requiredPath"
+    }
+}
+
+# Tests and checks run only on the owner's PC; GitHub Actions runs nothing for this project.
+$workflowDirectory = Join-Path $root '.github/workflows'
+if (Test-Path -LiteralPath $workflowDirectory) {
+    foreach ($workflowFile in @(Get-ChildItem -LiteralPath $workflowDirectory -File -Recurse)) {
+        $relativeWorkflow = [System.IO.Path]::GetRelativePath($root, $workflowFile.FullName).Replace('\', '/')
+        Add-Problem Error "GitHub Actions workflow is not allowed, checks run locally: $relativeWorkflow"
     }
 }
 
